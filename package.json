@@ -1,7 +1,7 @@
 {
   "name": "m68kwb-debug",
   "displayName": "M68KWB Debug",
-  "version": "0.1.0",
+  "version": "0.8.0",
   "publisher": "Soundy",
   "description": "Use VS code debugger to debug M68KWB projects",
   "author": {
@@ -21,10 +21,10 @@
   "private": true,
   "repository": {
     "type": "git",
-    "url": "https://https://github.com/fcondolo/vscode-mock-debug-main.git"
+    "url": "https://github.com/fcondolo/vscode-m68kwb-debugger.git"
   },
   "bugs": {
-    "url": "https://github.com/fcondolo/vscode-mock-debug-main/issues"
+    "url": "https://github.com/fcondolo/vscode-m68kwb-debugger/issues"
   },
   "scripts": {
     "compile": "tsc -p ./",
@@ -66,7 +66,9 @@
   "main": "./dist/extension.js",
   "activationEvents": [
     "onDebugResolve:m68k",
-    "onDebugDynamicConfigurations:m68k"
+    "onDebugDynamicConfigurations:m68k",
+    "onDebug",
+    "workspaceContains:**/user_fx.js"
   ],
   "workspaceTrust": {
     "request": "never"
@@ -76,7 +78,6 @@
       {
         "id": "m68k",
         "extensions": [
-          ".js",
           ".s",
           ".asm",
           ".x68"
@@ -89,64 +90,168 @@
     "menus": {
       "editor/title/run": [
         {
-          "command": "extension.mock-debug.runEditorContents",
-          "when": "resourceLangId == m68k",
+          "command": "extension.m68k-debug.runEditorContents",
+          "when": "resourceLangId == m68k || resourceLangId == javascript && resourceExtname == .js",
+          "group": "navigation@2"
+        },
+        {
+          "command": "extension.m68k-debug.debugEditorContents",
+          "when": "resourceLangId == m68k || resourceLangId == javascript && resourceExtname == .js",
           "group": "navigation@1"
         },
         {
-          "command": "extension.mock-debug.debugEditorContents",
-          "when": "resourceLangId == m68k",
-          "group": "navigation@2"
+          "command": "extension.m68k-debug.newEffect",
+          "when": "m68kwb.workspace && resourceLangId == m68k",
+          "group": "m68kwb@1"
         }
       ],
       "commandPalette": [
         {
-          "command": "extension.mock-debug.debugEditorContents",
-          "when": "resourceLangId == m68k"
+          "command": "extension.m68k-debug.debugEditorContents",
+          "when": "resourceLangId == m68k || resourceLangId == javascript && resourceExtname == .js"
         },
         {
-          "command": "extension.mock-debug.runEditorContents",
-          "when": "resourceLangId == m68k"
+          "command": "extension.m68k-debug.runEditorContents",
+          "when": "resourceLangId == m68k || resourceLangId == javascript && resourceExtname == .js"
+        },
+        {
+          "command": "extension.m68k-debug.viewMemory",
+          "when": "debugType == m68k"
+        },
+        {
+          "command": "extension.m68k-debug.lockRegister",
+          "when": "debugType == m68k"
+        },
+        {
+          "command": "extension.m68k-debug.protectMemory",
+          "when": "debugType == m68k"
+        },
+        {
+          "command": "extension.m68k-debug.lastChange",
+          "when": "debugType == m68k"
+        },
+        {
+          "command": "extension.m68k-debug.profile",
+          "when": "debugType == m68k"
+        }
+      ],
+      "editor/context": [
+        {
+          "submenu": "m68kwb.debug",
+          "when": "debugType == m68k && inDebugMode",
+          "group": "debug"
+        }
+      ],
+      "m68kwb.debug": [
+        {
+          "command": "extension.m68k-debug.viewMemory"
+        },
+        {
+          "command": "extension.m68k-debug.lockRegister"
+        },
+        {
+          "command": "extension.m68k-debug.protectMemory"
+        },
+        {
+          "command": "extension.m68k-debug.lastChange"
         }
       ],
       "debug/variables/context": [
         {
-          "command": "extension.mock-debug.toggleFormatting",
-          "when": "debugType == 'mock' && debugProtocolVariableMenuContext == 'simple'"
+          "command": "extension.m68k-debug.lockRegister",
+          "when": "debugType == m68k && debugProtocolVariableMenuContext == 'register'",
+          "group": "m68kwb@1"
+        },
+        {
+          "command": "extension.m68k-debug.protectMemory",
+          "when": "debugType == m68k && debugProtocolVariableMenuContext == 'memory'",
+          "group": "m68kwb@1"
+        },
+        {
+          "command": "extension.m68k-debug.lastChange",
+          "when": "debugType == m68k && debugProtocolVariableMenuContext =~ /register|memory/",
+          "group": "m68kwb@2"
+        }
+      ],
+      "file/newFile": [
+        {
+          "command": "extension.m68k-debug.newEffect"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "extension.m68k-debug.newEffect",
+          "when": "m68kwb.workspace && explorerResourceIsFolder",
+          "group": "navigation@3"
+        }
+      ],
+      "debug/toolBar": [
+        {
+          "command": "extension.m68k-debug.profile",
+          "when": "debugType == m68k"
         }
       ]
     },
     "commands": [
       {
-        "command": "extension.mock-debug.debugEditorContents",
+        "command": "extension.m68k-debug.newEffect",
+        "title": "New FX...",
+        "category": "M68KWB",
+        "icon": "$(new-folder)"
+      },
+      {
+        "command": "extension.m68k-debug.debugEditorContents",
         "title": "Debug File",
-        "category": "Mock Debug",
+        "category": "M68KWB",
         "enablement": "!inDebugMode",
         "icon": "$(debug-alt)"
       },
       {
-        "command": "extension.mock-debug.runEditorContents",
+        "command": "extension.m68k-debug.runEditorContents",
         "title": "Run File",
-        "category": "Mock Debug",
+        "category": "M68KWB",
         "enablement": "!inDebugMode",
         "icon": "$(play)"
       },
       {
-        "command": "extension.mock-debug.toggleFormatting",
-        "title": "Toggle between decimal and hex formatting"
+        "command": "extension.m68k-debug.viewMemory",
+        "title": "View Memory at Selection",
+        "category": "M68KWB"
+      },
+      {
+        "command": "extension.m68k-debug.lockRegister",
+        "title": "Lock Register",
+        "category": "M68KWB"
+      },
+      {
+        "command": "extension.m68k-debug.protectMemory",
+        "title": "Protect Memory",
+        "category": "M68KWB"
+      },
+      {
+        "command": "extension.m68k-debug.lastChange",
+        "title": "Go Back to Last Change",
+        "category": "M68KWB"
+      },
+      {
+        "command": "extension.m68k-debug.profile",
+        "title": "Profile Frames",
+        "category": "M68KWB",
+        "icon": "$(dashboard)"
       }
     ],
     "breakpoints": [
       {
         "language": "m68k"
+      },
+      {
+        "language": "javascript"
       }
     ],
     "debuggers": [
       {
         "type": "m68k",
         "label": "m68k Debug",
-        "program": "./out/debugAdapter.js",
-        "runtime": "node",
         "configurationAttributes": {
           "launch": {
             "required": [
@@ -155,68 +260,23 @@
             "properties": {
               "program": {
                 "type": "string",
-                "description": "Absolute path to an asm file.",
-                "default": "${workspaceFolder}/${command:AskForProgramName}"
+                "description": "Source file of the FX to debug (.s, .asm, .x68, .i or .js). It must be declared in user_fx.js.",
+                "default": "${file}"
               },
               "stopOnEntry": {
                 "type": "boolean",
-                "description": "Automatically stop after launch.",
-                "default": true
+                "description": "Stop on the first instruction.",
+                "default": false
+              },
+              "port": {
+                "type": "number",
+                "description": "Port of VSCODE_CONFIG.URL in the config.js of M68KWB.",
+                "default": 9229
               },
               "trace": {
                 "type": "boolean",
-                "description": "Enable logging of the Debug Adapter Protocol.",
-                "default": true
-              },
-              "compileError": {
-                "type": "string",
-                "description": "Simulates a compile error in 'launch' request.",
-                "enum": [
-                  "default",
-                  "show",
-                  "hide"
-                ],
-                "enumDescriptions": [
-                  "default: show fake compile error to user",
-                  "show fake compile error to user",
-                  "do not show fake compile error to user"
-                ]
-              }
-            }
-          },
-          "attach": {
-            "required": [
-              "program"
-            ],
-            "properties": {
-              "program": {
-                "type": "string",
-                "description": "Absolute path to a text file.",
-                "default": "${workspaceFolder}/${command:AskForProgramName}"
-              },
-              "stopOnEntry": {
-                "type": "boolean",
-                "description": "Automatically stop after attach.",
-                "default": true
-              },
-              "trace": {
-                "type": "boolean",
-                "description": "Enable logging of the Debug Adapter Protocol.",
-                "default": true
-              },
-              "compileError": {
-                "type": "string",
-                "description": "Simulates a compile error in 'attach' request.",
-                "enum": [
-                  "default",
-                  "show",
-                  "hide"
-                ],
-                "enumDescriptions": [
-                  "default: show fake compile error to user",
-                  "show fake compile error to user",
-                  "do not show fake compile error to user"
-                ]
+                "description": "Display the messages of the debug adapter in the debug console.",
+                "default": false
               }
             }
           }
@@ -225,31 +285,81 @@
           {
             "type": "m68k",
             "request": "launch",
-            "name": "Debug M68K program",
-            "program": "${workspaceFolder}/main.s",
-            "emulatorUrl": "ws://localhost:9229",
-            "stopOnEntry": true
+            "name": "Debug current M68K file",
+            "program": "${file}",
+            "stopOnEntry": false
           }
         ],
         "configurationSnippets": [
           {
             "label": "M68K Debug: Launch",
-            "description": "A new configuration for launching an M68K debug session",
+            "description": "Debug the current M68KWB source file",
             "body": {
               "type": "m68k",
               "request": "launch",
-              "name": "${2:Launch M68K}",
-              "program": "^\"\\${workspaceFolder}/${1:main.s}\"",
-              "emulatorUrl": "ws://localhost:9229",
-              "stopOnEntry": true
+              "name": "Debug current M68K file",
+              "program": "^\"\\${file}\"",
+              "stopOnEntry": false
             }
           }
         ],
-        "variables": {
-          "AskForProgramName": "extension.mock-debug.getProgramName"
-        }
+        "languages": [
+          "m68k"
+        ]
       }
-    ]
+    ],
+    "views": {
+      "debug": [
+        {
+          "type": "webview",
+          "id": "m68kwb.registers",
+          "name": "M68K Registers",
+          "when": "debugType == m68k"
+        },
+        {
+          "type": "webview",
+          "id": "m68kwb.checks",
+          "name": "M68K Checks",
+          "when": "debugType == m68k"
+        },
+        {
+          "type": "webview",
+          "id": "m68kwb.memory",
+          "name": "M68K Memory",
+          "when": "debugType == m68k"
+        }
+      ],
+      "m68kwb-profiler": [
+        {
+          "type": "webview",
+          "id": "m68kwb.profiler",
+          "name": "M68K Profiler",
+          "when": "m68kwb.workspace || debugType == m68k"
+        }
+      ]
+    },
+    "submenus": [
+      {
+        "id": "m68kwb.debug",
+        "label": "M68KWB"
+      }
+    ],
+    "viewsWelcome": [
+      {
+        "view": "debug",
+        "contents": "[New M68KWB FX](command:extension.m68k-debug.newEffect)",
+        "when": "m68kwb.workspace"
+      }
+    ],
+    "viewsContainers": {
+      "panel": [
+        {
+          "id": "m68kwb-profiler",
+          "title": "M68K Profiler",
+          "icon": "$(dashboard)"
+        }
+      ]
+    }
   },
   "dependencies": {
     "@types/ws": "^8.18.1",

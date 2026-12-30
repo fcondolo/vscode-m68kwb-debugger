@@ -1,3 +1,48 @@
+## 0.8.0
+- Debug the JavaScript of the FX: breakpoints in the .js file, Step Into from JavaScript to the assembly that it calls and back, Step Over, Step Out, local variables, Watch, hovers and Debug Console. Needs a version of M68KWB that has src/core/JSTracer.js.
+- Call Stack shows the JavaScript functions that call the routine being executed.
+
+## 0.7.0
+- M68K Profiler, a new panel beside the terminal: records frames while the program runs, then shows where the cycles go. Timeline of the frame, cycles of each routine, label and source line, and the cycles beside the lines in the editor. Needs a version of M68KWB that has src/core/Profiler.js.
+
+## 0.6.0
+- New FX: a third Amiga project, a sample screen with a hardware sprite that moves.
+- Fixed: the comment about inline JavaScript, at the top of the new sources, was assembled as inline JavaScript.
+
+## 0.5.1
+- Fixed: on Linux, the debugger could not open a source file with capitals in its path. Elsewhere, the tabs now show the real name of the file.
+
+## 0.5.0
+- New FX: asks a few questions, creates the source files and declares the FX in user_fx.js. In File > New File, in the command palette, and in the menu of the folders of the Explorer.
+- Options of config.js for a single FX. Needs a version of M68KWB that knows the field `config` of user_fx.js.
+- Fixed: M68K Checks said that M68KWB was too old until the first stop.
+
+## 0.4.0
+- Lock a register, the end of the routine included, or keep an address register in a buffer: click its name in M68K Registers.
+- M68K Checks panel: everything that is locked or protected, by you or by the program. Any number of protected zones, against writes or reads, by the CPU or the blitter.
+- Go Back to Last Change: finds the instruction that changed a register or a memory address.
+- Break when a register changes, or when memory is read, with conditions and hit counts.
+- Hardware registers and copper list in the Variables view.
+- Commands in the Debug Console: lock, unlock, keep, free, protect, unprotect, checks, back, js, help.
+- Needs a version of M68KWB that has src/core/DebugChecks.js. With an older one, the rest works as before.
+
+## 0.3.0
+- The page can be shared with an AI assistant, through the MCP server of M68KWB: the editor, the registers and the memory follow what the assistant executes, and the debug session goes on when it starts the FX again.
+
+## 0.2.0
+* registers and memory panels, always visible in the side bar, with values that can be changed
+* values at the end of the current line, hovers on registers, operands and labels
+* expressions in watches, conditions and debug console
+* conditional breakpoints, hit counts, messages, breakpoints on routines, memory and addresses
+* step over and step out really do it, step back undoes memory too, reverse goes to the previous breakpoint
+* real call stack, disassembly, jump to cursor, restart
+* fixed: Run and Debug buttons of the editor, hover on labels, stopOnEntry, and the debug server only accepts connections from this computer
+
+## 0.1.0
+* first version of M68KWB Debug
+
+The versions below are those of Mock Debug, on which this extension is based.
+
 ## 0.50.0
 * add some details to completion items
 * use DAP 1.55.1
